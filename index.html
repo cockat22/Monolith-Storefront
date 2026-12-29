@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Monolith Company</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #12161c;
+      --text: #eef2f6;
+      --muted: #9aa5b4;
+      --accent: #1ea896;
+      --border: #232a34;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 760px;
+      margin: 5rem auto;
+      padding: 2.5rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    h1 { margin: 0 0 0.75rem; font-size: 2rem; }
+    p { margin: 0 0 1.25rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="badge">Monolith Storefront</div>
+    <h1>The Monolith Company</h1>
+    <p>Direct distribution storefront for verified releases and license fulfillment.</p>
+  </main>
+</body>
+</html>
