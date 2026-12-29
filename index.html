@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Monolith Company</title>
+  <title>The Monolith Company — MonolithGUI v1.0.0</title>
   <style>
     :root {
       --bg: #0b0d10;
       --panel: #12161c;
+      --card: #171c24;
       --text: #eef2f6;
       --muted: #9aa5b4;
       --accent: #1ea896;
+      --gold: #d4af37;
       --border: #232a34;
     }
     * { box-sizing: border-box; }
@@ -22,15 +24,13 @@
       line-height: 1.6;
     }
     main {
-      max-width: 760px;
-      margin: 5rem auto;
+      max-width: 780px;
+      margin: 4rem auto;
       padding: 2.5rem;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
     }
-    h1 { margin: 0 0 0.75rem; font-size: 2rem; }
-    p { margin: 0 0 1.25rem; color: var(--muted); }
     .badge {
       display: inline-block;
       padding: 0.25rem 0.65rem;
@@ -40,13 +40,116 @@
       font-size: 0.85rem;
       margin-bottom: 1rem;
     }
+    h1 { margin: 0 0 0.5rem; font-size: 2rem; }
+    .lead { margin: 0 0 2rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.75rem;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .card h2 { margin: 0; font-size: 1.35rem; }
+    .price { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+    .meta { color: var(--muted); font-size: 0.92rem; margin: 0.5rem 0 1.25rem; }
+    .verify {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+    .verify code {
+      display: block;
+      color: var(--text);
+      word-break: break-all;
+      margin-top: 0.35rem;
+    }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-block;
+      padding: 0.7rem 1.25rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06100f;
+    }
+    #status { margin-top: 1rem; font-size: 0.9rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <main>
     <div class="badge">Monolith Storefront</div>
     <h1>The Monolith Company</h1>
-    <p>Direct distribution storefront for verified releases and license fulfillment.</p>
+    <p class="lead">Direct distribution storefront for verified releases and signed license fulfillment.</p>
+
+    <section class="card">
+      <div class="card-top">
+        <h2>MonolithGUI v1.0.0</h2>
+        <div class="price">$49.00</div>
+      </div>
+      <div class="meta">Debian 13 (Trixie, amd64) &middot; <code>monolithgui_1.0.0-1+deb13_amd64.deb</code></div>
+
+      <div class="verify">
+        <strong>SHA-256 Verification</strong>
+        <code>sha256sum -c SHA256SUMS.txt</code>
+        <span style="color: var(--muted); display: block; margin-top: 0.35rem;">
+          Download <code>SHA256SUMS.txt</code> from the GitHub v1.0.0 release and confirm the digest before installing.
+        </span>
+      </div>
+
+      <div class="actions">
+        <div id="paypal-button-container"></div>
+        <a class="btn" href="https://github.com/cockat22/Monolith/releases/tag/v1.0.0" target="_blank" rel="noopener">Release &amp; Checksums</a>
+      </div>
+      <div id="status">Webhook target: <code>https://monlith-paypal-webhook-ltbv2.ondigitalocean.app/webhooks/paypal</code></div>
+    </section>
   </main>
+
+  <script src="https://www.paypal.com/sdk/js?client-id=REPLACE_WITH_PAYPAL_CLIENT_ID&currency=USD"></script>
+  <script>
+    const WEBHOOK_URL = "https://monlith-paypal-webhook-ltbv2.ondigitalocean.app/webhooks/paypal";
+    const statusEl = document.getElementById("status");
+
+    if (window.paypal) {
+      paypal.Buttons({
+        createOrder: (_data, actions) => actions.order.create({
+          purchase_units: [{
+            description: "MonolithGUI v1.0.0 License",
+            amount: { value: "49.00", currency_code: "USD" }
+          }]
+        }),
+        onApprove: async (data, actions) => {
+          const details = await actions.order.capture();
+          statusEl.textContent = "Payment captured (" + details.id + "). PayPal delivers the signed webhook event to fulfillment.";
+          fetch(WEBHOOK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ event_type: "CHECKOUT.ORDER.COMPLETED", order_id: data.orderID })
+          }).catch(() => {});
+        },
+        onError: () => {
+          statusEl.textContent = "PayPal checkout failed to initialize; verify client-id.";
+        }
+      }).render("#paypal-button-container");
+    } else {
+      statusEl.textContent = "Set your PayPal client-id in the SDK script tag to render the live checkout button.";
+    }
+  </script>
 </body>
 </html>
